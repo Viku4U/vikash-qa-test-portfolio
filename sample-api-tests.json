@@ -1,0 +1,46 @@
+{
+  "info": {
+    "name": "QA Portfolio - Sample API Checks",
+    "description": "Fictional Postman collection for demonstrating API testing skills. Uses placeholder base URL and dummy data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "https://api.example.test"},
+    {"key": "token", "value": "REPLACE_WITH_TEST_TOKEN"}
+  ],
+  "item": [
+    {
+      "name": "GET products - success",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {"type": "text/javascript", "exec": [
+          "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+          "pm.test('Response is JSON', function () { pm.response.to.be.json; });"
+        ]}
+      }]
+    },
+    {
+      "name": "POST policy - missing required customerId",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{token}}"}
+        ],
+        "body": {"mode": "raw", "raw": "{\n  \"policyType\": \"health\"\n}"},
+        "url": "{{baseUrl}}/policies"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {"type": "text/javascript", "exec": [
+          "pm.test('Validation error is returned', function () { pm.expect(pm.response.code).to.be.oneOf([400, 422]); });"
+        ]}
+      }]
+    }
+  ]
+}
